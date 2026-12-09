@@ -86,10 +86,15 @@ app.get('/device/v1/rooms/:resourceId/status', statusLimiter, async (req, res) =
 
   try {
     const now = new Date();
+    // A day early: these dates carry no zone, and if GoFMX reads them as
+    // building-local time, a UTC-midnight fromDate drops evening bookings once
+    // the UTC date has rolled over (after 6pm Central). transformScheduleData()
+    // still filters on exact UTC times, so the extra day is harmless.
     const fromDate = new Date(now);
+    fromDate.setUTCDate(fromDate.getUTCDate() - 1);
     fromDate.setUTCHours(0, 0, 0, 0);
     const toDate = new Date(fromDate);
-    toDate.setDate(toDate.getDate() + 30);
+    toDate.setDate(toDate.getDate() + 31);
     toDate.setUTCHours(23, 59, 59, 999);
 
     const scheduleQs = new URLSearchParams({

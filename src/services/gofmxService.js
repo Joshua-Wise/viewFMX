@@ -131,10 +131,17 @@ class GoFMXService {
       const thirtyDaysOut = new Date(today);
       thirtyDaysOut.setDate(thirtyDaysOut.getDate() + 30);
 
-      today.setUTCHours(0, 0, 0, 0);
+      // Start the window a day early. These dates carry no zone, and if GoFMX
+      // reads them as building-local time, then after 6pm Central the UTC date
+      // has already rolled over and a UTC-midnight fromDate drops the rest of
+      // the local day's bookings, including a quick meeting booked just now.
+      // transformScheduleData() still filters on exact UTC times.
+      const fromDay = new Date(today);
+      fromDay.setUTCDate(fromDay.getUTCDate() - 1);
+      fromDay.setUTCHours(0, 0, 0, 0);
       thirtyDaysOut.setUTCHours(23, 59, 59, 999);
 
-      const fromDate = today.toISOString().split('.')[0];
+      const fromDate = fromDay.toISOString().split('.')[0];
       const toDate = thirtyDaysOut.toISOString().split('.')[0];
 
       const queryParams = new URLSearchParams({
